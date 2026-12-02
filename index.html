@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Join me on On Watch</title>
+<meta name="description" content="An invitation to keep a 24/7 prayer watch together on On Watch.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         background: linear-gradient(180deg, #050B18 0%, #0A1428 55%, #152446 100%); color: #EEF1F7;
+         display: flex; align-items: center; justify-content: center; padding: 24px; }
+  main { width: 100%; max-width: 440px; }
+  .eyebrow { color: #D9B05C; font-size: 12px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; }
+  h1 { font-size: 32px; line-height: 1.15; margin: 12px 0 12px; }
+  p { color: #B8C2D3; line-height: 1.6; font-size: 15px; margin: 0 0 16px; }
+  .card { background: rgba(22, 35, 63, .75); border: 1px solid #2A3B60; border-radius: 20px; padding: 20px; margin: 20px 0; }
+  .label { color: #B8C2D3; font-size: 12px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+  .code { font-size: 28px; font-weight: 800; letter-spacing: 4px; color: #D9B05C; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .btn { display: block; width: 100%; text-align: center; border-radius: 16px; padding: 16px; font-size: 16px; font-weight: 700;
+         text-decoration: none; border: 0; cursor: pointer; margin-top: 12px; }
+  .primary { background: #D9B05C; color: #0A1428; }
+  .secondary { background: transparent; color: #EEF1F7; border: 1.5px solid #2A3B60; }
+  .hidden { display: none; }
+  .small { font-size: 13px; color: #8E9AB0; }
+  footer { margin-top: 28px; font-size: 12px; color: #6F7C94; }
+  footer a { color: #8E9AB0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">On Watch · 24/7 prayer</div>
+  <h1 id="title">You’re invited to keep the watch</h1>
+  <p>People across the earth take turns in prayer so that not one hour goes unprayed. Pick a time each week and join in.</p>
+
+  <div class="card" id="codeCard" hidden>
+    <div class="label">Group code</div>
+    <div class="code" id="code"></div>
+    <button class="btn secondary" id="copy" type="button">Copy code</button>
+  </div>
+
+  <a class="btn primary" id="open" href="onwatch://join">Open in On Watch</a>
+
+  <div id="fallback" class="card hidden" role="status" aria-live="polite">
+    <p><strong>Don’t have the app yet?</strong></p>
+    <p>On Watch is still in private testing, so it isn’t in the App Store yet. Ask the person who invited you to add you as a tester.</p>
+    <p class="small" id="fallbackCode" hidden>Once it’s installed, open On Watch, tap <b>Groups</b>, then <b>Join with a code</b>, and enter the code above.</p>
+  </div>
+
+  <footer>
+    <a href="https://jrb0121.github.io/onwatch-privacy/">Privacy Policy</a>
+  </footer>
+</main>
+<script>
+(function () {
+  // Group codes: 10 characters from a 31-letter alphabet (no 0/O, 1/I/L).
+  var raw = new URLSearchParams(location.search).get('code') || '';
+  var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var valid = /^[A-HJKMNP-Z2-9]{10}$/.test(code);
+  var appUrl = valid ? 'onwatch://join?code=' + code : 'onwatch://join';
+  var open = document.getElementById('open');
+  open.setAttribute('href', appUrl);
+
+  if (valid) {
+    document.getElementById('codeCard').hidden = false;
+    document.getElementById('fallbackCode').hidden = false;
+    // textContent only: the code is never treated as HTML.
+    document.getElementById('code').textContent = code.slice(0, 5) + '-' + code.slice(5);
+    document.getElementById('title').textContent = 'You’re invited to a prayer group';
+    document.getElementById('copy').addEventListener('click', function () {
+      var btn = this;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(function () { btn.textContent = 'Copied'; });
+      }
+    });
+  }
+
+  function showFallback() { document.getElementById('fallback').classList.remove('hidden'); }
+
+  // Try the app once; if the page is still visible after a moment, the app
+  // probably isn't installed, so show the fallback text.
+  var left = false;
+  document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; });
+  function tryOpen() {
+    left = false;
+    window.location.href = appUrl;
+    setTimeout(function () { if (!left) showFallback(); }, 1800);
+  }
+  open.addEventListener('click', function (e) { e.preventDefault(); tryOpen(); });
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) tryOpen(); else showFallback();
+})();
+</script>
+</body>
+</html>
