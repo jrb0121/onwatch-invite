@@ -55,10 +55,10 @@
 </main>
 <script>
 (function () {
-  // Group codes: 10 characters from a 31-letter alphabet (no 0/O, 1/I/L).
+  // Group codes: 10 letters/digits (dashes and spaces are ignored).
   var raw = new URLSearchParams(location.search).get('code') || '';
   var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  var valid = /^[A-HJKMNP-Z2-9]{10}$/.test(code);
+  var valid = /^[A-Z0-9]{10}$/.test(code);
   var appUrl = valid ? 'onwatch://join?code=' + code : 'onwatch://join';
   var open = document.getElementById('open');
   open.setAttribute('href', appUrl);
